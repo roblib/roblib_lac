@@ -6,13 +6,13 @@
 </dc:title>
 <dc:description role="abstract" xml:lang="en">{{ elements.abstract }}</dc:description>
 
-{% for role_name_info in elements.linked_agent | split('|') %}
+{# Each pipe-delimited Role:Name pair shares its index with a vocabulary entry. #}{% for role_name_info in elements.linked_agent | split('|') %}
 	{% set role_name = role_name_info | split(':') %}
 	{% set name_type_info = elements.linked_agent_vocabulary | split(',') %}
 
 	{% set name_type_info_x = name_type_info[loop.index0] | replace({"Person": "person", "Corporate Body": "corporate", "Family": "family"}) %}
 
-	{% if role_name[0] == 'Author' %}
+	{# Only the exact role Author becomes a creator. #}{% if role_name[0] == 'Author' %}
 		<dc:creator>
 			{{ role_name[1]|trim }}
 		</dc:creator>

@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Primary module hooks for roblib_lac module.
+ * Adds the thesis metadata source to the REST OAI-PMH settings form.
  */
 
 use Drupal\Core\Form\FormStateInterface;
@@ -14,6 +14,7 @@ function roblib_lac_form_rest_oai_pmh_settings_form_alter(&$form, FormStateInter
   $config = \Drupal::configFactory()->getEditable('rest_oai_pmh.settings');
 
   $view = $config->get('lac_view');
+  // Keep both machine names together under lac_view for the mapping plugin.
   $new_element = [
     'lac_view' => [
       '#type' => 'details',
@@ -35,6 +36,7 @@ function roblib_lac_form_rest_oai_pmh_settings_form_alter(&$form, FormStateInter
     ],
   ];
 
+  // Place the mapping controls immediately before the repository name.
   $form = array_merge(
     array_slice($form, 0, array_search('repository_name', array_keys($form)), TRUE),
     ['lac_view' => $new_element],
@@ -45,7 +47,7 @@ function roblib_lac_form_rest_oai_pmh_settings_form_alter(&$form, FormStateInter
 }
 
 /**
- * Saves additional configs.
+ * Saves the View and display IDs alongside the repository settings.
  */
 function roblib_lac_rest_oai_admin_settings_submit(array &$form, $form_state) {
   $value = $form_state->getValue('lac_view');

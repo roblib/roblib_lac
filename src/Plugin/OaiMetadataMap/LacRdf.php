@@ -7,7 +7,7 @@ use Drupal\rest_oai_pmh\Plugin\OaiMetadataMapBase;
 use Drupal\views\Views;
 
 /**
- * Default Metadata Map.
+ * Maps rendered Views fields to thesis metadata for Library and Archives Canada.
  *
  * @OaiMetadataMap(
  *  id = "lac_rdf",
@@ -24,7 +24,7 @@ use Drupal\views\Views;
 class LacRdf extends OaiMetadataMapBase {
 
   /**
-   * Get the top level XML for the OAI response.
+   * Advertises the thesis prefix with the existing OAI Dublin Core schema.
    */
   public function getMetadataFormat() {
     return [
@@ -35,7 +35,7 @@ class LacRdf extends OaiMetadataMapBase {
   }
 
   /**
-   * Wrap the Thesis response.
+   * Declares the ETD-MS namespace and Dublin Core prefixes for the thesis XML.
    */
   public function getMetadataWrapper() {
     return [
@@ -51,13 +51,13 @@ class LacRdf extends OaiMetadataMapBase {
   }
 
   /**
-   * Method to transform the provided entity into the desired metadata record.
+   * Builds one thesis record from the configured View.
    *
    * @param \Drupal\Core\Entity\ContentEntityInterface $entity
    *   The entity to transform.
    *
    * @return string
-   *   rendered XML.
+   *   The rendered XML, or an empty string if no metadata is available.
    */
   public function transformRecord(ContentEntityInterface $entity) {
     $config = \Drupal::config('rest_oai_pmh.settings');
@@ -83,6 +83,7 @@ class LacRdf extends OaiMetadataMapBase {
     }
 
     $view->setDisplay($view_info['view_display_name']);
+    // The bundled View expects a node ID as its first contextual filter.
     $argument = [$entity->id()];
     $view->setArguments($argument);
     $view->preExecute();
@@ -90,6 +91,8 @@ class LacRdf extends OaiMetadataMapBase {
     $view_result = $view->result;
     $view->render();
 
+    // Use formatted values so Views rewrites and separators reach Twig.
+    // Each label is a template key. Later nonempty values replace earlier ones.
     foreach ($view_result as $row) {
       foreach ($view->field as $field) {
         $label = $field->label();
